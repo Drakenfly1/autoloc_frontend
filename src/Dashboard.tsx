@@ -129,17 +129,11 @@ function Overview() {
   const contracts = useList<Contract>("contrats");
   const payments = useList<Payment>("paiements");
   const bookings = useList<Booking>("reservations");
-  const error = [revenue, people, contracts, payments, bookings].find(
+  const error = [revenue, people, contracts, payments].find(
     (r) => r.error,
   )?.error;
   if (error) return <p role="alert">{error.message}</p>;
-  if (
-    !bookings.data ||
-    !revenue.data ||
-    !people.data ||
-    !payments.data ||
-    !contracts.data
-  )
+  if (!revenue.data || !people.data || !payments.data || !contracts.data)
     return <Spinner />;
   const total = revenue.data.reduce((sum, a) => sum + a.chiffreAffaires, 0);
   const paid = payments.data.reduce((sum, a) => sum + a.montant, 0);
@@ -162,7 +156,23 @@ function Overview() {
           </article>
         ))}
       </div>
-      <Histogram items={bookings.data} />
+      {bookings.error ? (
+        <article className="histogram">
+          <h3>Réservations</h3>
+          <p role="alert">{bookings.error.message}</p>
+          <button
+            className="dark"
+            disabled={bookings.isFetching}
+            onClick={() => bookings.refetch()}
+          >
+            {bookings.isFetching ? <Spinner /> : <RefreshCw />} Réessayer
+          </button>
+        </article>
+      ) : bookings.data ? (
+        <Histogram items={bookings.data} />
+      ) : (
+        <Spinner />
+      )}
       <div className="panels">
         <article>
           <h3>Chiffre d’affaires par agence</h3>

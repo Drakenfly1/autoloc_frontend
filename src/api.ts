@@ -97,6 +97,23 @@ export function day(offset = 0) {
     .toISOString()
     .slice(0, 10);
 }
+const catalogueRoutes = new Set([
+  "agences",
+  "reservations",
+  "clients",
+  "employes",
+  "equipements",
+  "maintenances",
+  "vehicules",
+  "vehicules/disponibles",
+]);
+export function missingRoute(path: string) {
+  return (
+    "Route GET /api/" +
+    path +
+    " introuvable. Mettez à jour autoloc_api, recompilez et redémarrez Spring. Vérifiez aussi la cible API_ORIGIN de Vite."
+  );
+}
 export async function api<T>(
   path: string,
   method = "GET",
@@ -114,6 +131,14 @@ export async function api<T>(
   });
   if (response.status === 204) return undefined as T;
   const json = await response.json().catch(() => null);
+  const route = path.split("?")[0];
+  if (
+    method === "GET" &&
+    catalogueRoutes.has(route) &&
+    (response.status === 404 ||
+      (!response.ok && json?.message?.startsWith?.("No static resource")))
+  )
+    throw Error(missingRoute(route));
   if (!response.ok || json === null)
     throw Error(
       json?.message ||

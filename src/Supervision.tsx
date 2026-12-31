@@ -1,3 +1,4 @@
+import { missingRoute } from "./api";
 import { Table } from "./Table";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ type Probe = {
   ok: boolean;
   note: string;
 };
-const endpoint = "/api/autoloc/jpql/chiffre-affaires";
+const endpoint = "/api/agences";
 const time = (value: string | number) =>
   new Date(value).toLocaleTimeString("fr-FR");
 export function useHealth() {
@@ -50,10 +51,12 @@ export function useHealth() {
             data.every(
               (row) =>
                 typeof row?.idAgence === "number" &&
-                typeof row.chiffreAffaires === "number",
+                typeof row.nom === "string",
             );
           note = ok ? "Lecture des agences réussie" : "Réponse inattendue";
-        } else note = "Erreur HTTP " + status;
+        } else
+          note =
+            status === 404 ? missingRoute("agences") : "Erreur HTTP " + status;
       } catch (e) {
         note = status
           ? "Réponse illisible"
@@ -94,7 +97,13 @@ export function Indicator({ last }: { last?: Probe }) {
       to="/gestion/supervision"
     >
       <i />
-      {!last ? "Vérification…" : last.ok ? "API en ligne" : "API indisponible"}
+      {!last
+        ? "Vérification…"
+        : last.ok
+          ? "API en ligne"
+          : last.status === 404
+            ? "API incomplète"
+            : "API indisponible"}
     </Link>
   );
 }

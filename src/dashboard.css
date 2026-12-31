@@ -654,3 +654,8 @@ dialog:has(.table) {
     margin-top: 3px;
   }
 }
+
+.histogram p[role="alert"] {
+  color: #a73508;
+  margin: 12px 0;
+}

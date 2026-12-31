@@ -44,13 +44,29 @@ Captures de Chromium avec le serveur Spring Boot en fonctionnement et des donné
 
 ## Lancer le projet
 
-Utiliser Node.js 22.12+ ou 24, npm et un JDK 17 ou 21 pour compiler l’API. Les instructions de démonstration utilisent Bash, curl et sha256sum.
+Utiliser Node.js 22.12+ ou 24, npm et un JDK 17 ou 21 pour compiler l’API. Le lanceur Node.js fonctionne avec PowerShell, macOS et Linux. Le mode démo utilise une base H2 indépendante de phpMyAdmin.
 
 Depuis le répertoire frontend, installer les dépendances.
 
 ```bash
 npm ci
 ```
+
+### Sous Windows avec une base déjà importée dans phpMyAdmin
+
+Vérifier le nom de la base sélectionnée dans phpMyAdmin avec `SELECT DATABASE(), COUNT(*) FROM reservation;`. Une nouvelle importation peut écraser les tables. Fermer le processus Spring précédent pour libérer le port 8081. Dans PowerShell, à la racine du dépôt **autoloc_api**, mettre à jour la branche main et lancer Spring avec le nom de la base et le port de MariaDB locaux.
+
+```powershell
+git pull --ff-only origin main
+$env:SPRING_DATASOURCE_URL = "jdbc:mariadb://127.0.0.1:3307/autoloc_db"
+.\mvnw.cmd clean spring-boot:run
+```
+
+Dans un autre terminal à la racine du frontend, utiliser `npm run dev`. Le serveur Spring lancé directement permet de consulter les traces dans son terminal. Pour les étapes de démarrage intégrées au dashboard, voir le lancement par JAR plus bas.
+
+- [Liste des réservations côté Spring](http://localhost:8081/api/reservations) et [via Vite](http://localhost:5173/api/reservations) doivent renvoyer une liste JSON. Une liste vide est une réponse valide.
+- **No static resource reservations** indique une route absente du serveur interrogé. Contrôler que le code compilé inclut `CatalogueController` (commit `c194dff` ou ultérieur). Si seul Vite échoue, vérifier `API_ORIGIN` puis redémarrer Vite. La sonde interroge désormais les agences du même contrôleur.
+- Pour utiliser la base importée, lancer une seule instance Spring. Réserver `npm run demo` à la démonstration H2.
 
 ### Jeu de données MariaDB ou MySQL
 
@@ -110,7 +126,7 @@ Dans un autre terminal, lancer `npm run dev` puis ouvrir l’adresse indiquée p
 
 ## Superviser et tester Spring
 
-- **Tableau de bord → Supervision** vérifie toutes les 15 secondes, lorsque le dashboard est visible, le statut HTTP et la structure JSON de `GET /api/autoloc/jpql/chiffre-affaires`. Cette lecture passe par Spring et JPA. Le délai maximal est de 5 secondes. **Tester maintenant** ajoute une mesure à l’historique des 24 derniers essais de la session. Un échec de cette route ne permet pas à lui seul d’identifier la cause de la panne.
+- **Tableau de bord → Supervision** vérifie toutes les 15 secondes, lorsque le dashboard est visible, le statut HTTP et la structure JSON de `GET /api/agences`. Cette lecture passe par Spring et JPA. Le délai maximal est de 5 secondes. **Tester maintenant** ajoute une mesure à l’historique des 24 derniers essais de la session. Un échec de cette route ne permet pas à lui seul d’identifier la cause de la panne.
 - **Démarrage Spring Boot** affiche les événements du dernier lancement avec `npm run spring` ou `npm run demo`. Le lanceur ne conserve dans le fichier JSON que les étapes reconnues, avec horodatage et niveau. Vite lit ce fichier toutes les 2,5 secondes à la demande du panneau, même pendant le démarrage de Java. Les logs complets restent dans le terminal.
 - **Swagger UI** charge `/api/v3/api-docs` et les ressources de Springdoc sous `/api/swagger-ui/`. Choisir par exemple **Contrats → GET /contrats/{id} → Try it out → Execute**. Le numéro est lu dans la liste des contrats. Les paramètres sont modifiables. Les requêtes sont envoyées au même domaine sous `/api`, sans validateur externe. Toute écriture impose une confirmation et affecte la base actuellement connectée.
 - **Recharger** relit les contrats, paiements, clients les plus actifs et agences. Pour la réservation, Swagger propose une voiture libre sur trois jours à partir de demain. Les dates et seuils proposés sont indicatifs. En l’absence de données adaptées, compléter les champs manuellement. L’affectation d’un contrat demande les dates exactes d’une réservation unique sans contrat.

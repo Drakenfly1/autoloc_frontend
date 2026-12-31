@@ -14,7 +14,7 @@ const guard = createTcpServer().listen(18081, "127.0.0.1");
 await once(guard, "listening");
 guard.close();
 await once(guard, "close");
-const state = await mkdtemp(join(tmpdir(), "autoloc-test-"));
+const state = await mkdtemp(join(tmpdir(), "AutoLoc projet test "));
 process.env.API_ORIGIN = "http://127.0.0.1:18081";
 process.env.AUTOLOC_STATE = state;
 delete process.env.AUTOLOC_BOOT_FILE;
@@ -114,8 +114,31 @@ try {
     },
   );
   assert.equal(conflict.status(), 400);
+  // Simuler une API antérieure aux routes du catalogue.
+  const missing = (route) =>
+    route.fulfill({
+      status: 404,
+      json: {
+        message:
+          "No static resource " +
+          new URL(route.request().url()).pathname.split("/").at(-1) +
+          ".",
+      },
+    });
+  await page.route("**/api/reservations", missing);
+  await page.route("**/api/agences", missing);
   await click("Tableau de bord");
   await see("Tunis Centre");
+  await see("API incomplète");
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "GET /api/reservations introuvable" })
+    .waitFor();
+  await page.unroute("**/api/reservations", missing);
+  await page.unroute("**/api/agences", missing);
+  await click("Réessayer");
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await see("API en ligne");
   await page.locator(".p1 button").first().waitFor();
   assert.equal(await page.locator(".plot button").count(), 7);
   await page.locator(".p1 button").last().click();
