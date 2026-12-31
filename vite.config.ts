@@ -1,3 +1,4 @@
+import { bootPlugin } from "./boot-plugin.ts";
 import { defineConfig } from "vite";
 const proxy = {
   "/api": {
@@ -6,6 +7,7 @@ const proxy = {
   },
 };
 export default defineConfig({
+  plugins: [bootPlugin(proxy["/api"].target)],
   server: { proxy },
   preview: { proxy },
   build: {

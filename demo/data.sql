@@ -1,4 +1,4 @@
--- Base H2 éphémère uniquement
+-- Base H2 de démonstration uniquement
 INSERT INTO agence (nom,ville,adresse,telephone) VALUES
 ('Tunis Centre','Tunis','Avenue de Paris','00000001'),
 ('Sousse Plage','Sousse','Boulevard du 14 Janvier','00000002'),

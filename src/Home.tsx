@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { motion, useScroll } from "motion/react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -173,6 +173,31 @@ const steps = [
   },
 ];
 export default function Home() {
+  const { scrollYProgress } = useScroll();
+  const [active, setActive] = useState("accueil");
+  useEffect(() => {
+    function onScroll() {
+      const sections = ["accueil", "vehicules", "service", "esprit"];
+      const nearEnd =
+        window.scrollY + innerHeight >=
+        document.documentElement.scrollHeight - 5;
+      setActive(
+        nearEnd
+          ? "esprit"
+          : sections
+              .filter(
+                (id) =>
+                  (document.getElementById(id)?.getBoundingClientRect().top ??
+                    Infinity) <
+                  innerHeight * 0.38,
+              )
+              .pop() || "accueil",
+      );
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState(initial);
   const [order, setOrder] = useState(types);
@@ -212,18 +237,41 @@ export default function Home() {
     form.current?.querySelector("select")?.focus({ preventScroll: true });
   }
   return (
-    <main>
-      <section id="accueil" className="hero">
-        <div className="scene" />
-        <header className="wrap row">
+    <main id="accueil" className="site">
+      <header
+        className="sitebar"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMenu(false);
+        }}
+      >
+        <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
+        <div className="wrap row">
           <Logo />
           <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
-            <a className="active" href="#accueil">
+            <a
+              aria-current={active === "accueil" ? "location" : undefined}
+              href="#accueil"
+            >
               Accueil
             </a>
-            <a href="#vehicules">Véhicules</a>
-            <a href="#service">Comment ça marche ?</a>
-            <a href="#esprit">À propos</a>
+            <a
+              aria-current={active === "vehicules" ? "location" : undefined}
+              href="#vehicules"
+            >
+              Véhicules
+            </a>
+            <a
+              aria-current={active === "service" ? "location" : undefined}
+              href="#service"
+            >
+              Comment ça marche ?
+            </a>
+            <a
+              aria-current={active === "esprit" ? "location" : undefined}
+              href="#esprit"
+            >
+              À propos
+            </a>
           </nav>
           <a className="dark" href="#gestion">
             <LayoutDashboard size={17} /> Tableau de bord
@@ -236,7 +284,10 @@ export default function Home() {
           >
             {menu ? <X /> : <Menu />}
           </button>
-        </header>
+        </div>
+      </header>
+      <section className="hero">
+        <div className="scene" />
         <motion.div
           className="wrap pitch"
           initial={{ opacity: 0, y: 18 }}
@@ -247,7 +298,8 @@ export default function Home() {
           <h1>
             La route
             <br />
-            est à vous<span>.</span>
+            est <em>à vous</em>
+            <span>.</span>
           </h1>
           <p>
             De la ville aux grands espaces, trouvez le véhicule

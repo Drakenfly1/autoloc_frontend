@@ -21,6 +21,8 @@ import {
   ChartColumn,
   Search,
   FilePlus2,
+  Activity,
+  BookOpen,
 } from "lucide-react";
 import { motion } from "motion/react";
 import {
@@ -39,6 +41,7 @@ import {
 } from "./api";
 import { Logo, Spinner, Esprit, Modal } from "./ui";
 import "./dashboard.css";
+import { useHealth, Indicator, Supervision, Swagger } from "./Supervision";
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -50,6 +53,8 @@ const pages = [
   ["paiements", "Paiements", Wallet],
   ["agences", "Agences", Building2],
   ["journal", "Journal local", History],
+  ["supervision", "Supervision", Activity],
+  ["swagger", "Swagger UI", BookOpen],
 ] as const;
 type Agency = {
   idAgence: number;
@@ -591,44 +596,55 @@ function Journal() {
   );
 }
 export default function Dashboard({ page }: { page?: string }) {
+  return (
+    <QueryClientProvider client={client}>
+      <Workspace page={page} />
+    </QueryClientProvider>
+  );
+}
+function Workspace({ page }: { page?: string }) {
+  const health = useHealth();
   const [id, title] = pages.find((p) => p[0] === page) || pages[0];
   const [version, setVersion] = useState(0);
   return (
-    <QueryClientProvider client={client}>
-      <div className="dashboard">
-        <aside>
-          <Logo />
-          <div className="side">
-            {pages.map(([key, label, Icon]) => (
-              <a
-                className={key === id ? "selected" : ""}
-                key={key}
-                href={"#gestion/" + key}
-              >
-                <Icon />
-                {label}
-              </a>
-            ))}
+    <div className="dashboard">
+      <aside>
+        <Logo />
+        <small className="groupTitle">Gestion</small>
+        <div className="side">
+          {pages.map(([key, label, Icon]) => (
+            <a
+              aria-current={key === id ? "page" : undefined}
+              className={key === id ? "selected" : ""}
+              key={key}
+              href={"#gestion/" + key}
+            >
+              <Icon />
+              {label}
+            </a>
+          ))}
+        </div>
+        <a className="back" href="#accueil">
+          <ArrowLeft />
+          Retour au site
+        </a>
+        <Esprit />
+      </aside>
+      <motion.main
+        key={id + version}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <div className="row heading">
+          <div>
+            <div className="eyebrow">Espace de gestion</div>
+            <h2>
+              {title}
+              <span>.</span>
+            </h2>
           </div>
-          <a className="back" href="#accueil">
-            <ArrowLeft />
-            Retour au site
-          </a>
-          <Esprit />
-        </aside>
-        <motion.main
-          key={id + version}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="row heading">
-            <div>
-              <div className="eyebrow">Espace de gestion</div>
-              <h2>
-                {title}
-                <span>.</span>
-              </h2>
-            </div>
+          <div className="actions">
+            <Indicator last={health.last} />
             <button
               className="circle"
               aria-label="Actualiser"
@@ -641,15 +657,19 @@ export default function Dashboard({ page }: { page?: string }) {
               <RefreshCw />
             </button>
           </div>
-          {id === "resume" ? (
-            <Overview />
-          ) : id === "journal" ? (
-            <Journal />
-          ) : (
-            <Records page={id} />
-          )}
-        </motion.main>
-      </div>
-    </QueryClientProvider>
+        </div>
+        {id === "supervision" ? (
+          <Supervision health={health} />
+        ) : id === "swagger" ? (
+          <Swagger />
+        ) : id === "resume" ? (
+          <Overview />
+        ) : id === "journal" ? (
+          <Journal />
+        ) : (
+          <Records page={id} />
+        )}
+      </motion.main>
+    </div>
   );
 }

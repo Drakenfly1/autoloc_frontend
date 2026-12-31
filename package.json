@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node demo/test.mjs",
-    "demo": "bash demo/start.sh"
+    "demo": "node demo/launch.mjs demo",
+    "spring": "node demo/launch.mjs spring"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^6.0.2",

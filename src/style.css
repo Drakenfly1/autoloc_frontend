@@ -3,7 +3,7 @@
 }
 :root {
   font-family: "Plus Jakarta Sans Variable", sans-serif;
-  color: #171717;
+  color: #1b2826;
   --orange: #ff590f;
   --line: #e7e7e7;
   scroll-behavior: smooth;
@@ -112,14 +112,14 @@ nav,
   gap: 10px;
   font-weight: 650;
   font-size: 14px;
-  border-radius: 9px;
+  border-radius: 999px;
   padding: 0 21px;
   height: 47px;
   white-space: nowrap;
 }
 .dark {
   color: white;
-  background: #151515;
+  background: #1b2826;
 }
 .dark:hover {
   background: #383838;
@@ -142,7 +142,7 @@ nav,
   flex: none;
 }
 .circle:hover {
-  background: #171717;
+  background: #1b2826;
   color: white;
 }
 .logo {
@@ -170,8 +170,8 @@ nav,
   color: white;
   display: flex;
   flex-direction: column;
-  min-height: clamp(665px, 50vw, 970px);
-  padding: 2vw 0 3.2vw;
+  min-height: clamp(605px, 46vw, 820px);
+  padding: 0 0 2vw;
 }
 .scene {
   position: absolute;
@@ -188,42 +188,77 @@ nav,
     transform: scale(1.045);
   }
 }
-header {
-  background: white;
-  color: #141414;
-  border-radius: 14px;
-  padding: 12px 14px 12px 26px;
-  position: relative;
-  z-index: 2;
+.site {
+  background: #faf9f6;
 }
-nav {
-  gap: clamp(24px, 3vw, 60px);
+.sitebar {
+  position: sticky;
+  top: 0;
+  background: #faf9f6f5;
+  backdrop-filter: blur(14px);
+  z-index: 4;
+}
+.progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 3px;
+  transform-origin: left;
+  background: var(--orange);
+}
+.sitebar .wrap {
+  position: relative;
+  height: 86px;
+}
+.sitebar nav {
   font-size: 14px;
   font-weight: 600;
+  gap: 3px;
 }
-nav a {
-  padding: 10px 0;
-  position: relative;
+.sitebar nav a {
+  padding: 12px clamp(12px, 1.2vw, 25px);
+  border-radius: 40px;
 }
-nav a:hover {
-  color: #db4800;
+.sitebar nav a:hover {
+  background: #edece7;
 }
-.active:after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
-  background: var(--orange);
+.sitebar nav a[aria-current] {
+  background: #ffe5d4;
+  color: #96370a;
+}
+.sitebar .dark svg {
+  color: #ffa477;
+}
+.sitebar .burger {
+  background: #f1eee9;
   border-radius: 50%;
+  padding: 9px;
+}
+.site .block {
+  scroll-margin-top: 65px;
+}
+.hero {
+  width: min(96%, 1680px);
+  margin: auto;
+  border-radius: 36px;
+}
+.pitch h1 em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 1.09em;
+  letter-spacing: -0.07em;
+  color: #ffdcc2;
+}
+.pitch .eyebrow:before {
+  border-radius: 12px;
 }
 .burger {
   display: none;
 }
 .pitch {
   margin-block: auto;
-  padding: 3.6vw 0 4vw;
+  padding: 4.2vw 0 4vw;
 }
 .eyebrow {
   text-transform: uppercase;
@@ -252,11 +287,13 @@ nav a:hover {
   line-height: 1.6;
 }
 .search {
-  background: linear-gradient(110deg, #53504c80, #343434aa);
+  background: #fffefaf5;
+  color: #192826;
+  width: 92%;
   backdrop-filter: blur(20px);
   border: 1px solid #ffffff30;
-  border-radius: 19px;
-  padding: 25px 26px;
+  border-radius: 28px;
+  padding: 18px 20px;
   scroll-margin: 100px;
 }
 fieldset {
@@ -276,10 +313,10 @@ fieldset {
   gap: 6px 10px;
   padding: 0 2vw;
   min-width: 0;
-  color: #ddd;
+  color: #616761;
   font-size: 13px;
   font-weight: 500;
-  border-left: 1px solid #ffffff33;
+  border-left: 1px solid #d8dcd6;
 }
 .search label:first-child {
   padding-left: 8px;
@@ -294,7 +331,7 @@ fieldset {
 .search input,
 .date {
   grid-column: 2;
-  color: white;
+  color: #202c28;
   font-weight: 650;
   font-size: 16px;
   width: 100%;
@@ -337,7 +374,7 @@ fieldset {
   height: 61px;
   font-size: 16px;
   margin-left: 12px;
-  border-radius: 11px;
+  border-radius: 999px;
 }
 .search .primary svg:not(.chev) {
   color: white;
@@ -359,7 +396,7 @@ fieldset {
 .categories button {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 26px;
   background: #777;
   color: white;
   aspect-ratio: 0.98;
@@ -408,7 +445,7 @@ fieldset {
 .grid article {
   border: 1px solid var(--line);
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 26px;
 }
 .result img {
   width: 100%;
@@ -476,7 +513,7 @@ footer .row:last-child {
 dialog {
   border: 0;
   padding: 30px;
-  border-radius: 19px;
+  border-radius: 28px;
   width: min(92vw, 470px);
   color: #181818;
 }
@@ -511,7 +548,7 @@ dialog input:not([type="checkbox"]),
 .filters input {
   display: block;
   border: 1px solid #ddd;
-  border-radius: 8px;
+  border-radius: 22px;
   padding: 0 12px;
   height: 46px;
   width: 100%;
@@ -526,7 +563,7 @@ input {
   background: #fff1ec;
   color: #a73508;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 22px;
   overflow-wrap: anywhere;
 }
 /* Adapté de Uiverse.io, themrsami — weak-kangaroo-79 (MIT) */
@@ -578,9 +615,12 @@ input {
       center,
       center top;
   }
-  nav {
-    gap: 20px;
+  .sitebar nav {
+    gap: 0;
     font-size: 13px;
+  }
+  .sitebar nav a {
+    padding: 10px;
   }
   .result .row {
     flex-wrap: wrap;
@@ -656,10 +696,20 @@ input {
   .wrap {
     width: 91%;
   }
-  header {
-    padding: 10px 9px 10px 14px;
-    border-radius: 12px;
-    gap: 9px;
+  .sitebar .wrap {
+    height: 68px;
+    gap: 6px;
+  }
+  .sitebar .burger {
+    margin: 0;
+    padding: 7px;
+  }
+  .sitebar nav {
+    box-shadow: 0 18px 60px #15181522;
+  }
+  .hero {
+    border-radius: 24px;
+    width: 95%;
   }
   .logo {
     font-size: 18px;
@@ -676,7 +726,7 @@ input {
     gap: 6px;
   }
   .hero {
-    padding: 16px 0 24px;
+    padding: 0 0 14px;
     background: #100c0a;
   }
   .scene {
@@ -684,7 +734,7 @@ input {
       linear-gradient(180deg, #25150d 0%, transparent 55%, #100c0a 100%),
       url(/route.webp) 94% bottom / auto 100% no-repeat;
     top: auto;
-    bottom: 214px;
+    bottom: 200px;
     height: 74vw;
     max-height: 410px;
   }
@@ -696,7 +746,7 @@ input {
     background: linear-gradient(#56301b, #25150d 28%, #25150d 65%, #100c0a 70%);
   }
   .pitch {
-    padding: 44px 0 min(51vw, 304px);
+    padding: 40px 0 min(51vw, 304px);
   }
   .pitch p {
     max-width: 325px;
@@ -711,8 +761,8 @@ input {
     font-size: 9.5px;
   }
   .search {
-    padding: 17px 12px;
-    border-radius: 14px;
+    padding: 17px 12px 12px;
+    border-radius: 20px;
   }
   fieldset {
     grid-template-columns: 1fr 1fr;

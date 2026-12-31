@@ -6,19 +6,30 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createWriteStream } from "node:fs";
 
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer as createTcpServer } from "node:net";
 const guard = createTcpServer().listen(18081, "127.0.0.1");
 await once(guard, "listening");
 guard.close();
 await once(guard, "close");
-const backend = spawn("bash", ["demo/start.sh"], {
-  env: { ...process.env, DEMO_PORT: "18081" },
-});
-const logs = createWriteStream("demo/test.log");
-backend.stdout.pipe(logs);
-backend.stderr.pipe(logs, { end: false });
+const state = await mkdtemp(join(tmpdir(), "autoloc-test-"));
+process.env.API_ORIGIN = "http://127.0.0.1:18081";
+process.env.AUTOLOC_STATE = state;
+delete process.env.AUTOLOC_BOOT_FILE;
+function launch() {
+  const backend = spawn(process.execPath, ["demo/launch.mjs", "demo"], {
+    env: { ...process.env, DEMO_PORT: "18081" },
+  });
+  const logs = createWriteStream("demo/test.log", { flags: "a" });
+  backend.stdout.pipe(logs);
+  backend.stderr.pipe(logs, { end: false });
+  return backend;
+}
+let backend = launch();
 const server = await createServer({
-  configFile: false,
+  logLevel: "silent",
   cacheDir: "node_modules/.vite-test",
   server: {
     host: "127.0.0.1",
@@ -28,7 +39,7 @@ const server = await createServer({
   },
 });
 let browser;
-try {
+async function ready() {
   for (let i = 0; i < 90; i++) {
     if (backend.exitCode !== null || i === 89)
       throw Error("Démarrage impossible, voir demo/test.log");
@@ -40,6 +51,9 @@ try {
       break;
     await delay(500);
   }
+}
+try {
+  await ready();
   await server.listen();
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -153,6 +167,72 @@ try {
     );
     await click("Journal local");
   }
+  await click("Supervision");
+  await see("API en ligne");
+  await page.getByText(/Started AutolocApiApplication in/).waitFor();
+  await click("Tester maintenant");
+  await see("HTTP 200");
+  backend.kill();
+  await once(backend, "exit");
+  await click("Tester maintenant");
+  await see("API indisponible");
+  await see("Processus arrêté");
+  backend = launch();
+  await ready();
+  await click("Tester maintenant");
+  await see("API en ligne");
+  await see("Lecture des agences réussie");
+  console.log("Arrêt et reconnexion validés");
+  const saved = await fetch(process.env.API_ORIGIN + "/api/contrats/10").then(
+    (r) => r.json(),
+  );
+  assert.equal(saved.montantTotal, 1320);
+  await click("Swagger UI");
+  const frame = page.frameLocator("iframe");
+  const op = frame
+    .locator(".opblock-get")
+    .filter({ hasText: "/contrats/{id}" })
+    .first();
+  await op.locator(".opblock-summary-control").click();
+  await op.locator(".try-out__btn").click();
+  const example = await op.locator("input").first().inputValue();
+  assert.ok(example);
+  await op.locator(".execute").click();
+  await op.locator(".live-responses-table").waitFor();
+  assert.match(await op.locator(".live-responses-table").innerText(), /200/);
+  assert.match(
+    await op.locator(".live-responses-table").innerText(),
+    new RegExp('"idContrat": ' + example),
+  );
+  const post = frame
+    .locator(".opblock-post")
+    .filter({ hasText: "/reservations/avec-contrat" });
+  await post.locator(".opblock-summary-control").click();
+  await post.locator(".try-out__btn").click();
+  const body = JSON.parse(await post.locator("textarea").inputValue());
+  assert.equal(body.idVehicule, 8);
+  assert.equal(body.idClient, 1);
+  let confirmed = false;
+  page.once("dialog", async (dialog) => {
+    confirmed = dialog.message().includes("Confirmer la modification");
+    await dialog.dismiss();
+  });
+  let wrote = false;
+  page.on("request", (req) => {
+    if (req.method() === "POST") wrote = true;
+  });
+  await post.locator(".execute").click();
+  await delay(500);
+  assert(confirmed && !wrote, "L’annulation doit bloquer la requête");
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  console.log("Persistance et Swagger UI validés");
   assert.deepEqual(errors, []);
   console.log("Parcours AutoLoc validé");
 } finally {
@@ -162,4 +242,5 @@ try {
     backend.kill();
     await once(backend, "exit");
   }
+  await rm(state, { recursive: true, force: true });
 }
