@@ -51,11 +51,11 @@ aside .logo img {
   font-weight: 550;
   line-height: 1.4;
   border-radius: 50px;
-  padding: 15px 16px;
-  margin-bottom: 6px;
+  padding: 11px 16px;
+  margin-bottom: 3px;
 }
 .groupTitle {
-  margin: 27px 16px 16px;
+  margin: 14px 16px 10px;
   letter-spacing: 0.19em;
   font-size: 10px;
   text-transform: uppercase;
@@ -65,11 +65,11 @@ aside .logo img {
 .back {
   color: #f2f5ef;
 }
-.side a:nth-child(7) {
+.side a:nth-child(12) {
   margin-top: 24px;
   position: relative;
 }
-.side a:nth-child(7):before {
+.side a:nth-child(12):before {
   position: absolute;
   content: "";
   left: 15px;
@@ -350,10 +350,10 @@ tbody tr:hover {
 }
 @media (max-width: 1000px) {
   .groupTitle,
-  .side a:nth-child(7):before {
+  .side a:nth-child(12):before {
     display: none;
   }
-  .side a:nth-child(7) {
+  .side a:nth-child(12) {
     margin: 0;
   }
   .side {
@@ -445,5 +445,212 @@ tbody tr:hover {
   .tabs button {
     font-size: 12px;
     padding: 9px;
+  }
+}
+.dashboard tbody tr {
+  cursor: pointer;
+}
+.table {
+  border-radius: 14px;
+}
+.paginate,
+.directory {
+  flex-wrap: wrap;
+}
+.paginate {
+  margin-top: 18px;
+  color: #526560;
+  font-size: 13px;
+}
+.paginate button {
+  width: 34px;
+  height: 34px;
+}
+.paginate button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.details div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+.details dt {
+  color: #65716e;
+}
+.details dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.details + .dark {
+  width: 100%;
+  margin-top: 28px;
+}
+dialog:has(.table) {
+  width: min(94vw, 880px);
+}
+.cancel {
+  color: #aa392a;
+  background: #ffeee9;
+}
+.directory input {
+  width: min(320px, 100%);
+  background: #f5f6f3;
+  padding: 12px 18px;
+  border-radius: 30px;
+}
+.dashboard .histogram {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+}
+.histogram .row {
+  flex-wrap: wrap;
+}
+.histogram p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.periods {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: #f5f6f3;
+  border-radius: 32px;
+}
+.periods button {
+  border-radius: 32px;
+  font-size: 13px;
+  padding: 10px 16px;
+  font-weight: 650;
+}
+.periods button[aria-pressed="true"] {
+  background: #203631;
+  color: #fff;
+}
+.timeline strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.timeline .actions {
+  font-size: 13px;
+  font-weight: 600;
+  gap: 10px;
+}
+.timeline button {
+  display: grid;
+  place-items: center;
+  background: #f3f5f2;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+.plotScroll {
+  overflow-x: auto;
+}
+.plot {
+  display: flex;
+  gap: 10px;
+  padding: 0 4px 4px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 39px,
+    #eaedea 39px 40px
+  );
+  background-clip: content-box;
+}
+.plot button {
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  font-weight: 600;
+}
+.plot button > div {
+  height: 160px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.plot b {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  font-size: 12px;
+  color: #30413d;
+}
+.column {
+  border-radius: 9px 9px 2px 2px;
+  width: 62%;
+  max-width: 84px;
+  position: relative;
+  background: linear-gradient(#ff823e, #ff590f);
+  min-height: 2px;
+}
+.plot button:hover .column,
+.plot button:focus-visible .column {
+  background: #234a40;
+}
+.plot small {
+  font-size: 12px;
+  color: #55665f;
+  white-space: nowrap;
+}
+.p2 {
+  min-width: 690px;
+  gap: 3px;
+}
+.p2 .column {
+  width: 76%;
+  border-radius: 6px 6px 0 0;
+}
+.p0 {
+  min-width: 380px;
+}
+.p1 {
+  min-width: 485px;
+}
+.dashboard aside {
+  scrollbar-width: thin;
+}
+@media (max-width: 720px) {
+  .periods button {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  .dashboard .side {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard aside {
+    position: static;
+  }
+  .dashboard .side a {
+    flex-direction: row;
+    gap: 4px;
+    justify-content: start;
+    font-size: 10px;
+    padding: 10px 4px;
+  }
+}
+@media (min-width: 1001px) and (max-height: 880px) {
+  .dashboard aside {
+    padding: 18px 12px;
+  }
+  .side a {
+    padding-block: 8px;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+  .groupTitle {
+    margin: 5px 14px 8px;
+  }
+  aside .esprit {
+    padding-top: 8px;
+    margin-top: 3px;
   }
 }

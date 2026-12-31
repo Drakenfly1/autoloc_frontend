@@ -1,10 +1,8 @@
-import { useState, type ReactNode, type FormEvent } from "react";
-import {
-  QueryClientProvider,
-  QueryClient,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { Table } from "./Table";
+import { Histogram, BookingTable } from "./Histogram";
+import { useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -23,6 +21,11 @@ import {
   FilePlus2,
   Activity,
   BookOpen,
+  CarFront,
+  Users,
+  UserRound,
+  Wrench,
+  Package,
 } from "lucide-react";
 import { motion } from "motion/react";
 import {
@@ -43,15 +46,17 @@ import { Logo, Spinner, Esprit, Modal } from "./ui";
 import "./dashboard.css";
 import { useHealth, Indicator, Supervision, Swagger } from "./Supervision";
 
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-});
 const pages = [
   ["resume", "Vue d’ensemble", LayoutDashboard],
   ["contrats", "Contrats", FileText],
   ["reservations", "Réservations", CalendarRange],
   ["paiements", "Paiements", Wallet],
   ["agences", "Agences", Building2],
+  ["vehicules", "Véhicules", CarFront],
+  ["clients", "Clients", Users],
+  ["employes", "Employés", UserRound],
+  ["maintenances", "Maintenances", Wrench],
+  ["equipements", "Équipements", Package],
   ["journal", "Journal local", History],
   ["supervision", "Supervision", Activity],
   ["swagger", "Swagger UI", BookOpen],
@@ -72,32 +77,6 @@ function useList<T>(path: string) {
     },
     enabled: !!path,
   });
-}
-function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
-  return rows.length ? (
-    <div className="table">
-      <table>
-        <thead>
-          <tr>
-            {head.map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
-              {row.map((v, k) => (
-                <td key={k}>{v ?? "—"}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  ) : (
-    <p>Aucun résultat.</p>
-  );
 }
 function Contracts({
   items,
@@ -149,11 +128,18 @@ function Overview() {
   const people = useList<Client>("autoloc/jpql/top-clients");
   const contracts = useList<Contract>("contrats");
   const payments = useList<Payment>("paiements");
-  const error = [revenue, people, contracts, payments].find(
+  const bookings = useList<Booking>("reservations");
+  const error = [revenue, people, contracts, payments, bookings].find(
     (r) => r.error,
   )?.error;
   if (error) return <p role="alert">{error.message}</p>;
-  if (!revenue.data || !people.data || !payments.data || !contracts.data)
+  if (
+    !bookings.data ||
+    !revenue.data ||
+    !people.data ||
+    !payments.data ||
+    !contracts.data
+  )
     return <Spinner />;
   const total = revenue.data.reduce((sum, a) => sum + a.chiffreAffaires, 0);
   const paid = payments.data.reduce((sum, a) => sum + a.montant, 0);
@@ -176,6 +162,7 @@ function Overview() {
           </article>
         ))}
       </div>
+      <Histogram items={bookings.data} />
       <div className="panels">
         <article>
           <h3>Chiffre d’affaires par agence</h3>
@@ -221,9 +208,9 @@ function Overview() {
       <article>
         <div className="row">
           <h3>Derniers contrats</h3>
-          <a href="#gestion/contrats">
+          <Link to="/gestion/contrats">
             Tout voir <ArrowUpRight size={16} />
-          </a>
+          </Link>
         </div>
         <Contracts
           items={[...contracts.data]
@@ -408,6 +395,7 @@ const filters: Record<string, Filter[]> = {
     },
   ],
   agences: [
+    { label: "Toutes", url: "agences", fields: [] },
     {
       label: "Agences avec contrat supérieur au montant indiqué",
       url: "autoloc/keyword/agences",
@@ -415,6 +403,7 @@ const filters: Record<string, Filter[]> = {
     },
   ],
   reservations: [
+    { label: "Toutes", url: "reservations", fields: [] },
     {
       label: "Rechercher par date de fin de location",
       url: "autoloc/keyword/reservations",
@@ -436,6 +425,12 @@ function Records({ page }: { page: string }) {
   const [start, setStart] = useState("");
   const query = useList<Contract | Payment | Booking | Agency>(url);
   const items = query.data;
+  const bookings =
+    page === "reservations" && items
+      ? [...(items as Booking[])].sort(
+          (a, b) => b.idReservation - a.idReservation,
+        )
+      : [];
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<
@@ -534,20 +529,30 @@ function Records({ page }: { page: string }) {
         ) : (
           items &&
           (page === "contrats" ? (
-            <Contracts items={items as Contract[]} edit={setOp} />
+            <Contracts
+              key={url}
+              items={[...(items as Contract[])].sort(
+                (a, b) => b.idContrat - a.idContrat,
+              )}
+              edit={setOp}
+            />
           ) : page === "paiements" ? (
             <Table
+              key={url}
               head={["Paiement", "Date", "Montant", "Mode", "Contrat"]}
-              rows={(items as Payment[]).map((p) => [
-                "#" + p.idPaiement,
-                formatDate(p.datePaiement),
-                money(p.montant),
-                p.modePaiement,
-                p.idContrat,
-              ])}
+              rows={[...(items as Payment[])]
+                .sort((a, b) => b.idPaiement - a.idPaiement)
+                .map((p) => [
+                  "#" + p.idPaiement,
+                  formatDate(p.datePaiement),
+                  money(p.montant),
+                  p.modePaiement,
+                  p.idContrat,
+                ])}
             />
           ) : page === "agences" ? (
             <Table
+              key={url}
               head={["Agence", "Nom", "Ville", "Adresse", "Téléphone"]}
               rows={(items as Agency[]).map((a) => [
                 a.idAgence,
@@ -558,16 +563,7 @@ function Records({ page }: { page: string }) {
               ])}
             />
           ) : (
-            <Table
-              head={["Réservation", "Début", "Fin", "Statut", "Contrat"]}
-              rows={(items as Booking[]).map((b) => [
-                "#" + b.idReservation,
-                formatDate(b.dateDebut),
-                formatDate(b.dateFin),
-                b.statut.replaceAll("_", " "),
-                b.idContrat,
-              ])}
-            />
+            <BookingTable key={url} items={bookings} />
           ))
         )}
       </article>
@@ -595,14 +591,79 @@ function Journal() {
     </article>
   );
 }
-export default function Dashboard({ page }: { page?: string }) {
+const directories: Record<string, [string, string][]> = {
+  vehicules: [
+    ["Véhicule", "idVehicule"],
+    ["Marque", "marque"],
+    ["Modèle", "modele"],
+    ["Immatriculation", "immatriculation"],
+    ["Catégorie", "categorie"],
+    ["Tarif journalier", "tarifJournalier"],
+    ["État du parc", "statut"],
+    ["Agence", "idAgence"],
+  ],
+  clients: [
+    ["Client", "idClient"],
+    ["Prénom", "prenom"],
+    ["Nom", "nom"],
+    ["Inscription", "dateInscription"],
+  ],
+  employes: [
+    ["Employé", "idEmploye"],
+    ["Prénom", "prenom"],
+    ["Nom", "nom"],
+    ["Rôle", "role"],
+    ["Agence", "idAgence"],
+  ],
+  equipements: [
+    ["Équipement", "idEquipement"],
+    ["Libellé", "libelle"],
+  ],
+  maintenances: [
+    ["Maintenance", "idMaintenance"],
+    ["Véhicule", "idVehicule"],
+    ["Début", "dateDebut"],
+    ["Fin", "dateFin"],
+    ["Intervention", "description"],
+  ],
+};
+function Directory({ page }: { page: string }) {
+  const query = useList<Record<string, string | number | null>>(page);
+  const schema = directories[page];
+  const [term, setTerm] = useState("");
+  if (query.error) return <p role="alert">{query.error.message}</p>;
+  if (!query.data) return <Spinner />;
+  const rows = query.data
+    .map((item) =>
+      schema.map(([, key]) => {
+        const v = item[key];
+        if (v == null) return "—";
+        if (key.startsWith("date")) return formatDate(String(v));
+        if (key === "tarifJournalier") return money(Number(v));
+        return String(v).replaceAll("_", " ");
+      }),
+    )
+    .filter((row) => row.join(" ").toLowerCase().includes(term.toLowerCase()));
   return (
-    <QueryClientProvider client={client}>
-      <Workspace page={page} />
-    </QueryClientProvider>
+    <article>
+      <div className="row directory">
+        <strong>
+          {rows.length} résultat{rows.length > 1 ? "s" : ""}
+        </strong>
+        <input
+          type="search"
+          placeholder="Rechercher dans la liste"
+          aria-label="Rechercher dans la liste"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
+      </div>
+      <Table key={term} head={schema.map(([label]) => label)} rows={rows} />
+    </article>
   );
 }
-function Workspace({ page }: { page?: string }) {
+export default function Dashboard({ page }: { page?: string }) {
+  const client = useQueryClient();
   const health = useHealth();
   const [id, title] = pages.find((p) => p[0] === page) || pages[0];
   const [version, setVersion] = useState(0);
@@ -613,21 +674,21 @@ function Workspace({ page }: { page?: string }) {
         <small className="groupTitle">Gestion</small>
         <div className="side">
           {pages.map(([key, label, Icon]) => (
-            <a
+            <Link
               aria-current={key === id ? "page" : undefined}
               className={key === id ? "selected" : ""}
               key={key}
-              href={"#gestion/" + key}
+              to={"/gestion/" + key}
             >
               <Icon />
               {label}
-            </a>
+            </Link>
           ))}
         </div>
-        <a className="back" href="#accueil">
+        <Link className="back" to="/">
           <ArrowLeft />
           Retour au site
-        </a>
+        </Link>
         <Esprit />
       </aside>
       <motion.main
@@ -666,6 +727,8 @@ function Workspace({ page }: { page?: string }) {
           <Overview />
         ) : id === "journal" ? (
           <Journal />
+        ) : directories[id] ? (
+          <Directory page={id} />
         ) : (
           <Records page={id} />
         )}

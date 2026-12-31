@@ -1,11 +1,12 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, type ReactNode } from "react";
 import { X, ArrowUpRight } from "lucide-react";
 export function Logo() {
   return (
-    <a className="logo" href="#accueil">
+    <Link className="logo" to="/">
       <img src="/mark.svg" alt="" />
       AUTO<span>LOC</span>
-    </a>
+    </Link>
   );
 }
 export function Spinner() {

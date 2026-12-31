@@ -74,8 +74,16 @@ try {
     page.locator('[name="' + name + '"]').fill(value);
   const see = (t) => page.getByText(t, { exact: true }).first().waitFor();
   await page.goto("http://127.0.0.1:15173/");
+  await page.locator(".listing").first().waitFor();
+  await click("Tout le catalogue");
+  await page.locator(".listing a").first().click();
+  await page.locator(".carDetail").waitFor();
+  assert.match(page.url(), /vehicules\/1$/);
+  await page.reload();
+  await page.locator(".carDetail").waitFor();
+  await click("Accueil");
   await click("Rechercher");
-  await see("Volkswagen Polo");
+  await page.locator(".result").first().waitFor();
   const [start, end] = await page
     .locator("[type=date]")
     .evaluateAll((fields) => fields.map((f) => f.value));
@@ -92,16 +100,43 @@ try {
   await click("Terminer");
   await page.locator(".result").waitFor();
   assert.equal(await page.locator(".result").count(), 1);
+  const conflict = await page.request.post(
+    "http://127.0.0.1:15173/api/reservations/avec-contrat",
+    {
+      data: {
+        idClient: 1,
+        idVehicule: 1,
+        dateDebut: end,
+        dateFin: end,
+        dateSignature: start,
+        statut: "EN_ATTENTE",
+      },
+    },
+  );
+  assert.equal(conflict.status(), 400);
   await click("Tableau de bord");
   await see("Tunis Centre");
+  await page.locator(".p1 button").first().waitFor();
+  assert.equal(await page.locator(".plot button").count(), 7);
+  await page.locator(".p1 button").last().click();
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await click("Aujourd’hui");
+  assert.equal(await page.locator(".plot button").count(), 4);
+  await click("Le mois");
+  assert((await page.locator(".plot button").count()) >= 28);
   await click("Réservations");
+  await page.locator("tbody tr").first().click();
+  await page.getByRole("dialog").waitFor();
+  await click("Fermer la fiche");
+  await click("Rechercher par date de fin de location");
   await fill("idClient", "1");
   await fill("idVehicule", "1");
   await fill("debut", start);
   await fill("fin", end);
   await click("Rechercher");
-  await see("EN ATTENTE");
-  await click("Contrats");
+  await see("En attente");
+  await page.locator(".side").getByText("Contrats", { exact: true }).click();
   await click("Créer un contrat");
   await fill("montantTotal", "123");
   await click("Créer");
@@ -148,7 +183,9 @@ try {
   await fill("id", "1");
   await click("Rechercher");
   await see("CARTES");
-  await click("Agences");
+  await page.locator(".side").getByText("Agences", { exact: true }).click();
+  await see("Tunis Centre");
+  await click("Agences avec contrat supérieur au montant indiqué");
   await fill("montant", "1000");
   await click("Rechercher");
   await see("Tunis Centre");
@@ -210,7 +247,11 @@ try {
   await post.locator(".opblock-summary-control").click();
   await post.locator(".try-out__btn").click();
   const body = JSON.parse(await post.locator("textarea").inputValue());
-  assert.equal(body.idVehicule, 8);
+  const free = await page.request.get(
+    "http://127.0.0.1:15173/api/vehicules/disponibles",
+    { params: { debut: body.dateDebut, fin: body.dateFin } },
+  );
+  assert.ok((await free.json()).some((v) => v.idVehicule === body.idVehicule));
   assert.equal(body.idClient, 1);
   let confirmed = false;
   page.once("dialog", async (dialog) => {

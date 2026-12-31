@@ -13,6 +13,7 @@ export type Query = {
   fin: string;
 };
 export type Vehicle = {
+  statut: string;
   idVehicule: number;
   immatriculation: string;
   marque: string;
@@ -124,3 +125,10 @@ export const available = (q: Query) =>
   api<Vehicle[]>(
     "autoloc/jpql/vehicules-disponibles?" + new URLSearchParams(q),
   );
+export type Agency = {
+  idAgence: number;
+  nom: string;
+  ville: string;
+  adresse: string;
+  telephone: string;
+};

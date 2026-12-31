@@ -1,8 +1,6 @@
 import {
   api,
-  available,
   day,
-  types,
   type Client,
   type Contract,
   type Payment,
@@ -10,6 +8,16 @@ import {
 } from "./api";
 
 const summaries: Record<string, string> = {
+  "get /vehicules": "Consulter le parc",
+  "get /vehicules/disponibles":
+    "Voir les voitures libres aujourd’hui ou sur une période",
+  "get /vehicules/{id}": "Consulter un véhicule",
+  "get /agences": "Lister les agences",
+  "get /equipements": "Lister les équipements",
+  "get /employes": "Lister les employés",
+  "get /maintenances": "Lister les maintenances",
+  "get /clients": "Consulter l’annuaire des clients",
+  "get /reservations": "Lister les réservations",
   "get /contrats/{id}": "Consulter un contrat",
   "put /contrats/{id}": "Modifier un contrat",
   "delete /contrats/{id}": "Supprimer un contrat",
@@ -31,6 +39,12 @@ const summaries: Record<string, string> = {
     "Ventiler le chiffre d’affaires par agence",
 };
 const groups: Record<string, string> = {
+  vehicules: "Véhicules",
+  agences: "Agences",
+  equipements: "Équipements",
+  employes: "Employés",
+  maintenances: "Maintenances",
+  clients: "Clients",
   contrats: "Contrats",
   paiements: "Paiements",
   reservations: "Réservations",
@@ -53,14 +67,22 @@ type Spec = {
 type Agency = { ville: string; idAgence: number };
 
 async function sampleCar(agencies: Agency[]) {
-  // La recherche publique requiert ville, catégorie et période.
-  for (const ville of [...new Set(agencies.map((a) => a.ville))].slice(0, 2)) {
-    for (const categorie of types) {
-      const query = { ville, categorie, debut: day(1), fin: day(3) };
-      const cars = await available(query);
-      if (cars.length) return { query, car: cars[0] };
-    }
-  }
+  const debut = day(1),
+    fin = day(3);
+  const cars = await api<Vehicle[]>(
+    "vehicules/disponibles?" + new URLSearchParams({ debut, fin }),
+  );
+  const car = cars[0];
+  if (car)
+    return {
+      car,
+      query: {
+        ville: agencies.find((a) => a.idAgence === car.idAgence)?.ville,
+        categorie: car.categorie,
+        debut,
+        fin,
+      },
+    };
 }
 export async function documentation() {
   const spec = await api<Spec>("v3/api-docs");
@@ -79,7 +101,7 @@ export async function documentation() {
     sample<Contract>("contrats"),
     sample<Payment>("paiements"),
     sample<Client>("autoloc/jpql/top-clients"),
-    sample<Agency>("autoloc/keyword/agences?montant=0"),
+    sample<Agency>("agences"),
   ]);
   const match = await sampleCar(agencies).catch(() => {
     problems.push("véhicules");
@@ -115,7 +137,9 @@ export async function documentation() {
           parameter.name === "id"
             ? path.startsWith("/paiements")
               ? payment?.idPaiement
-              : contract?.idContrat
+              : path.startsWith("/vehicules")
+                ? car?.idVehicule
+                : contract?.idContrat
             : params[parameter.name];
         if (value != null) parameter.example = value;
       }

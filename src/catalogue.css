@@ -1,0 +1,184 @@
+.fleet {
+  padding-bottom: 54px;
+  min-height: 48vh;
+}
+.fleet > .row,
+.choices {
+  flex-wrap: wrap;
+}
+.choices,
+.guideLink,
+.listing p,
+.vehicle-copy span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.choices {
+  margin-bottom: 26px;
+}
+.choices button,
+.choices select {
+  padding: 12px 18px;
+  border: 1px solid #ddd;
+  border-radius: 40px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.choices button[aria-pressed="true"] {
+  background: #20342f;
+  color: #fff;
+}
+.choices select {
+  margin-left: auto;
+}
+.listing,
+.branch,
+.carDetail article {
+  background: white;
+}
+.vehicle-photo {
+  position: relative;
+  overflow: hidden;
+}
+.vehicle-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.68;
+  object-fit: cover;
+  object-position: 50% 76%;
+  transition: transform 0.5s;
+}
+.listing:hover img {
+  transform: scale(1.05);
+}
+.vehicle-photo small {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 8px 14px;
+  border-radius: 32px;
+  background: #fffffff2;
+  font-size: 12px;
+  font-weight: 650;
+}
+.vehicle-copy,
+.branch {
+  padding: 24px;
+}
+.vehicle-copy p {
+  font-size: 14px;
+}
+.vehicle-copy .row {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.vehicle-copy small {
+  font-weight: 500;
+  color: #596460;
+}
+.vehicle-copy span,
+.guideLink {
+  font-weight: 700;
+  font-size: 14px;
+  color: #b94109;
+}
+.guideLink {
+  width: fit-content;
+  margin-block: 16px;
+}
+.guideHelp {
+  margin-top: 30px;
+  background: #ffe6d4;
+  padding: 35px;
+  border-radius: 28px;
+  max-width: 850px;
+}
+.guideHelp .dark {
+  width: fit-content;
+}
+.carDetail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3vw;
+  margin-top: 32px;
+  align-items: start;
+}
+.carDetail figure {
+  margin: 0;
+}
+.carDetail img {
+  width: 100%;
+  border-radius: 30px;
+}
+.carDetail figcaption {
+  font-size: 13px;
+  color: #666;
+  padding: 10px;
+}
+.carDetail article,
+.aboutAuto {
+  border-radius: 30px;
+  padding: clamp(22px, 4vw, 70px);
+}
+.dates {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dates label {
+  display: grid;
+  gap: 8px;
+  flex: auto;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 15px;
+}
+.dates input {
+  border: 1px solid #ddd;
+  border-radius: 18px;
+  padding: 12px;
+}
+.carDetail .primary {
+  width: 100%;
+}
+.carDetail button:disabled {
+  cursor: not-allowed;
+}
+.aboutAuto {
+  background:
+    linear-gradient(90deg, #171815ee, #1115),
+    url(/route.webp) center/cover;
+  color: white;
+  margin-bottom: 28px;
+}
+.aboutAuto p {
+  max-width: 500px;
+  color: white;
+  margin: 24px 0;
+}
+.aboutAuto .eyebrow {
+  color: #ffbc99;
+}
+#root > .spinner,
+.site .spinner:not(button *),
+.dashboard .spinner:not(button *) {
+  margin: 38px auto;
+  color: var(--orange);
+}
+@media (max-width: 800px) {
+  .carDetail {
+    grid-template-columns: 1fr;
+  }
+  .choices select {
+    margin: 0;
+  }
+  .choices button {
+    padding: 10px 12px;
+  }
+  .vehicle-copy,
+  .branch {
+    padding: 18px;
+  }
+}

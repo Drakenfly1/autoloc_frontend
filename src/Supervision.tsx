@@ -1,3 +1,5 @@
+import { Table } from "./Table";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -85,15 +87,15 @@ export function useHealth() {
 type Health = ReturnType<typeof useHealth>;
 export function Indicator({ last }: { last?: Probe }) {
   return (
-    <a
+    <Link
       className={
         "indicator " + (!last ? "waiting" : last.ok ? "online" : "offline")
       }
-      href="#gestion/supervision"
+      to="/gestion/supervision"
     >
       <i />
       {!last ? "Vérification…" : last.ok ? "API en ligne" : "API indisponible"}
-    </a>
+    </Link>
   );
 }
 type Startup = {
@@ -196,36 +198,21 @@ export function Supervision({ health }: { health: Health }) {
       <article>
         <div className="row">
           <h3>Historique de connexion</h3>
-          <a href="#gestion/swagger">
+          <Link to="/gestion/swagger">
             Swagger UI <ArrowUpRight />
-          </a>
+          </Link>
         </div>
-        <div className="table">
-          <table>
-            <thead>
-              <tr>
-                <th>Heure locale</th>
-                <th>Résultat</th>
-                <th>Durée</th>
-                <th>Détail</th>
-              </tr>
-            </thead>
-            <tbody>
-              {history.map((p) => (
-                <tr key={p.at}>
-                  <td>{time(p.at)}</td>
-                  <td>
-                    <span className={p.ok ? "badge valid" : "badge"}>
-                      {p.ok ? "Réussi" : "Échec"}
-                    </span>
-                  </td>
-                  <td>{p.ms} ms</td>
-                  <td>{p.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          head={["Heure locale", "Résultat", "Durée", "Détail"]}
+          rows={history.map((p) => [
+            time(p.at),
+            <span className={p.ok ? "badge valid" : "badge"}>
+              {p.ok ? "Réussi" : "Échec"}
+            </span>,
+            p.ms + " ms",
+            p.note,
+          ])}
+        />
       </article>
     </div>
   );

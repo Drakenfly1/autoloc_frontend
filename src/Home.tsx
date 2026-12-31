@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { Fleet } from "./Catalogue";
+import { useRef, useState, type FormEvent } from "react";
 import { motion, useScroll } from "motion/react";
 import {
   ArrowUpRight,
@@ -45,7 +54,7 @@ function initial(): Query {
     fin: q.fin && q.fin >= day(1) ? q.fin : day(4),
   };
 }
-function Reserve({
+export function Reserve({
   car,
   q,
   close,
@@ -54,6 +63,7 @@ function Reserve({
   q: Query;
   close: (done: boolean) => void;
 }) {
+  const cache = useQueryClient();
   const [receipt, setReceipt] = useState<Booking>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -78,6 +88,7 @@ function Reserve({
         idVehicule: car.idVehicule,
       });
       setReceipt(result);
+      cache.invalidateQueries({ refetchType: "none" });
       log(
         "Réservation n° " +
           result.idReservation +
@@ -158,8 +169,8 @@ function Reserve({
 const steps = [
   {
     icon: Search,
-    title: "Choisissez vos dates",
-    text: "Indiquez la ville, la catégorie et les dates de départ et de retour.",
+    title: "Explorez les disponibilités",
+    text: "Parcourez les voitures libres aujourd’hui ou indiquez votre ville et vos dates pour un prochain trajet.",
   },
   {
     icon: KeyRound,
@@ -172,33 +183,132 @@ const steps = [
     text: "Saisissez votre identifiant client. Votre demande génère un contrat à valider.",
   },
 ];
-export default function Home() {
+export function Site() {
   const { scrollYProgress } = useScroll();
-  const [active, setActive] = useState("accueil");
-  useEffect(() => {
-    function onScroll() {
-      const sections = ["accueil", "vehicules", "service", "esprit"];
-      const nearEnd =
-        window.scrollY + innerHeight >=
-        document.documentElement.scrollHeight - 5;
-      setActive(
-        nearEnd
-          ? "esprit"
-          : sections
-              .filter(
-                (id) =>
-                  (document.getElementById(id)?.getBoundingClientRect().top ??
-                    Infinity) <
-                  innerHeight * 0.38,
-              )
-              .pop() || "accueil",
-      );
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   const [menu, setMenu] = useState(false);
+  const { pathname } = useLocation();
+  return (
+    <main className="site" id="haut">
+      {" "}
+      <header
+        className="sitebar"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMenu(false);
+        }}
+      >
+        <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
+        <div className="wrap row">
+          <Logo />
+          <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
+            {[
+              ["/", "Accueil"],
+              ["/vehicules", "Véhicules"],
+              ["/agences", "Agences"],
+              ["/service", "Location"],
+              ["/esprit", "À propos"],
+            ].map(([to, label]) => (
+              <NavLink to={to} key={to} end={to === "/"}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <Link className="dark" to="/gestion/resume">
+            <LayoutDashboard size={17} /> Tableau de bord
+          </Link>
+          <button
+            className="burger"
+            aria-expanded={menu}
+            aria-label="Menu"
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <motion.div
+        key={pathname}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <Outlet />
+      </motion.div>{" "}
+      <footer id="esprit">
+        <div className="wrap">
+          <div className="row">
+            <Logo />
+            <a href="#haut" className="circle" aria-label="Haut de page">
+              <ArrowUp />
+            </a>
+          </div>
+          <h2>
+            La mobilité, dans l’esprit
+            <br />
+            de l’innovation<span>.</span>
+          </h2>
+          <div className="row">
+            <p>
+              AutoLoc · Projet de location automobile réalisé à ESPRIT, Tunisie.
+            </p>
+            <Esprit />
+          </div>
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+export function Guide({ detailed = false }: { detailed?: boolean }) {
+  return (
+    <section id="service" className="wrap block">
+      <div className="eyebrow">Comment ça marche ?</div>
+      <h2>
+        Votre location en trois étapes<span>.</span>
+      </h2>
+      <div className="grid">
+        {steps.map(({ title, text, icon: Icon }, i) => (
+          <motion.article
+            key={title}
+            initial={{ y: 20, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.1 }}
+          >
+            <div className="row">
+              <Icon />0{i + 1}
+            </div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </motion.article>
+        ))}
+      </div>
+      {detailed ? (
+        <div className="guideHelp">
+          <h3>Avant votre départ</h3>
+          <p>
+            Le jour de départ et le jour de retour sont facturés. Pour un départ
+            le 5 et un retour le 7, comptez trois jours. Une réservation en
+            attente bloque déjà les dates.
+          </p>
+          <h3>Retrouver votre dossier</h3>
+          <p>
+            Gardez les numéros du contrat et de la réservation affichés à la
+            confirmation. Votre agence pourra retrouver votre dossier et
+            vérifier la validité du contrat.
+          </p>
+          <Link className="dark" to="/vehicules">
+            Choisir ma voiture <ArrowRight />
+          </Link>
+        </div>
+      ) : (
+        <Link className="guideLink" to="/service">
+          Consulter le guide de location <ArrowRight />
+        </Link>
+      )}
+    </section>
+  );
+}
+export default function Home() {
+  const navigate = useNavigate();
   const [q, setQ] = useState(initial);
   const [order, setOrder] = useState(types);
   const [results, setResults] = useState<Vehicle[]>();
@@ -211,6 +321,7 @@ export default function Home() {
   function change(patch: Partial<Query>) {
     setQ({ ...q, ...patch });
     setResults(undefined);
+    setSearch(undefined);
     setError("");
   }
   async function find(criteria: Query) {
@@ -232,60 +343,11 @@ export default function Home() {
     }
   }
   function choose(categorie: Category) {
-    change({ categorie });
-    form.current?.scrollIntoView({ block: "center" });
-    form.current?.querySelector("select")?.focus({ preventScroll: true });
+    navigate("/vehicules?categorie=" + categorie);
   }
   return (
-    <main id="accueil" className="site">
-      <header
-        className="sitebar"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") setMenu(false);
-        }}
-      >
-        <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
-        <div className="wrap row">
-          <Logo />
-          <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
-            <a
-              aria-current={active === "accueil" ? "location" : undefined}
-              href="#accueil"
-            >
-              Accueil
-            </a>
-            <a
-              aria-current={active === "vehicules" ? "location" : undefined}
-              href="#vehicules"
-            >
-              Véhicules
-            </a>
-            <a
-              aria-current={active === "service" ? "location" : undefined}
-              href="#service"
-            >
-              Comment ça marche ?
-            </a>
-            <a
-              aria-current={active === "esprit" ? "location" : undefined}
-              href="#esprit"
-            >
-              À propos
-            </a>
-          </nav>
-          <a className="dark" href="#gestion">
-            <LayoutDashboard size={17} /> Tableau de bord
-          </a>
-          <button
-            className="burger"
-            aria-expanded={menu}
-            aria-label="Menu"
-            onClick={() => setMenu(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
+    <>
+      {" "}
       <section className="hero">
         <div className="scene" />
         <motion.div
@@ -414,7 +476,16 @@ export default function Home() {
                   />
                   <div>
                     <h3>
-                      {v.marque} {v.modele}
+                      <Link
+                        to={
+                          "/vehicules/" +
+                          v.idVehicule +
+                          "?" +
+                          new URLSearchParams(search)
+                        }
+                      >
+                        {v.marque} {v.modele}
+                      </Link>
                     </h3>
                     <p>
                       N° {v.idVehicule} · {v.immatriculation} · Agence{" "}
@@ -443,6 +514,7 @@ export default function Home() {
           )}
         </section>
       )}
+      {!search || (!results?.length && !busy) ? <Fleet preview /> : null}
       <section id="vehicules" className="wrap block">
         <div className="row">
           <div>
@@ -483,50 +555,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section id="service" className="wrap block">
-        <div className="eyebrow">Comment ça marche ?</div>
-        <h2>
-          Votre location en trois étapes<span>.</span>
-        </h2>
-        <div className="grid">
-          {steps.map(({ title, text, icon: Icon }, i) => (
-            <motion.article
-              key={title}
-              initial={{ y: 20, opacity: 0 }}
-              whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-            >
-              <div className="row">
-                <Icon />0{i + 1}
-              </div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </motion.article>
-          ))}
-        </div>
-      </section>
-      <footer id="esprit">
-        <div className="wrap">
-          <div className="row">
-            <Logo />
-            <a href="#accueil" className="circle" aria-label="Haut de page">
-              <ArrowUp />
-            </a>
-          </div>
-          <h2>
-            La mobilité, dans l’esprit
-            <br />
-            de l’innovation<span>.</span>
-          </h2>
-          <div className="row">
-            <p>
-              AutoLoc · Projet de location automobile réalisé à ESPRIT, Tunisie.
-            </p>
-            <Esprit />
-          </div>
-        </div>
-      </footer>
-    </main>
+      <Guide />
+    </>
   );
 }
